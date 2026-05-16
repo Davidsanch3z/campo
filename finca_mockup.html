@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FincaApp — Diseño Interactivo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --sky: #4BA3D3;
+      --sky2: #6DB8E2;
+      --sky3: #A8D8F0;
+      --sky4: #D6EEFA;
+      --sky5: #EBF6FD;
+
+      --grn: #52B788;
+      --grn2: #74C69D;
+      --grn3: #B7E4C7;
+      --grn4: #D8F3DC;
+      --grn5: #F0FAF2;
+
+      --wht: #F8FBFF;
+      --wht2: #EEF4FA;
+      --wht3: #E0ECF5;
+
+      --t1: #1C3344;
+      --t2: #3A5C74;
+      --t3: #6B90A8;
+      --t4: #A8C6D8;
+
+      --amb: #E9A23B;
+      --dan: #D95C5C;
+      --sep: rgba(75, 163, 211, 0.12);
+
+      --slate: #2D4A5E;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+      color: var(--t1);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* TABS DE NAVEGACIÓN */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab {
+      padding: 8px 14px;
+      border: 1px solid var(--wht3);
+      background: var(--wht);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--t3);
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      border-color: var(--sky3);
+    }
+
+    .tab.on {
+      background: var(--sky);
+      color: white;
+      border-color: var(--sky);
+    }
+
+    /* MARCO DE TELÉFONO */
+    .phone-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .phone {
+      width: 200px;
+      height: 434px;
+      background: var(--wht);
+      border-radius: 36px;
+      overflow: hidden;
+      border: 1.5px solid var(--wht3);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: white;
+      border-bottom: 1px solid var(--wht3);
+      z-index: 10;
+    }
+
+    .dyn {
+      width: 72px;
+      height: 8px;
+      background: #1a1a1a;
+      border-radius: 0 0 8px 8px;
+      margin: 2px auto 0;
+      position: relative;
+      z-index: 11;
+    }
+
+    .phone-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: none;
+    }
+
+    .phone-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen.on {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bnav {
+      display: flex;
+      background: white;
+      border-top: 1px solid var(--sep);
+      padding: 6px 0 10px;
+      gap: 8px;
+      padding: 0;
+      border-top: 1px solid var(--sep);
+    }
+
+    .bn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 0;
+      font-size: 8px;
+      color: var(--t4);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .bn.on {
+      color: var(--sky);
+    }
+
+    .bn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* PANTALLA LOGIN */
+    .login-content {
+      padding: 40px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      background: var(--sky4);
+      justify-content: center;
+    }
+
+    .app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--sky3);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-top: 10px;
+    }
+
+    .login-subtitle {
+      font-size: 10px;
+      color: var(--t3);
+    }
+
+    .form-group {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .form-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--t2);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: white;
+      border: 1px solid var(--wht3);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 10px;
+      color: var(--t1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-input svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .form-input input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 10px;
+      outline: none;
+      font-family: inherit;
+      color: var(--t1);
+    }
+
+    .form-input input::placeholder {
+      color: var(--t4);
+    }
+
+    .btn-sky {
+      width: 100%;
+      background: var(--sky);
+      color: white;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+
+    .btn-sky:hover {
+      background: var(--sky2);
+    }
+
+    .forgot-link {
+      font-size: 9px;
+      color: var(--t3);
+      text-align: center;
+      text-decoration: none;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--sep);
+      margin: 14px 0 10px;
+    }
+
+    .role-pills {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--sky3);
+      background: white;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--t2);
+    }
+
+    /* DASHBOARD */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 14px;
+      font-size: 9px;
+      color: var(--t2);
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .header {
+      background: var(--sky4);
+      padding: 6px 14px 8px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header-left h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--t1);
+      margin: 0;
+    }
+
+    .header-left p {
+      font-size: 9px;
+      color: var(--t3);
+      margin: 2px 0 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--sky3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--slate);
+      position: relative;
+    }
+
+    .notif-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 7px;
+      background: var(--dan);
+      color: white;
+      font-size: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--sky3);
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .kcard {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      padding: 9px 10px;
+      border-top: 2px solid;
+    }
+
+    .kcard.sky {
+      border-top-color: var(--sky);
+    }
+
+    .kcard.grn {
+      border-top-color: var(--grn);
+    }
+
+    .kcard.sky2 {
+      border-top-color: var(--sky2);
+    }
+
+    .kcard.amb {
+      border-top-color: var(--amb);
+    }
+
+    .kcard-lbl {
+      font-size: 9px;
+      color: var(--t3);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kcard-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 2px;
+    }
+
+    .kcard-trend {
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .kcard-trend.grn {
+      color: var(--grn);
+    }
+
+    .kcard-trend.amb {
+      color: var(--amb);
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 10px 14px 6px;
+    }
+
+    .chart {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      padding: 10px;
+      margin: 4px 14px;
+    }
+
+    .chart-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 8px;
+      color: var(--t3);
+    }
+
+    .legend-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 2px;
+      margin-right: 3px;
+      display: inline-block;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 70px;
+      margin-top: 8px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      width: 100%;
+    }
+
+    .bar {
+      width: 12px;
+      border-radius: 1px;
+      background: var(--sky);
+    }
+
+    .bar.amb {
+      background: var(--amb);
+    }
+
+    .bar.grn {
+      background: var(--grn);
+    }
+
+    .bar-label {
+      font-size: 7px;
+      color: var(--t4);
+      margin-top: 3px;
+    }
+
+    .section-title {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--t3);
+      font-weight: 700;
+      padding: 8px 14px 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .task-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 2px;
+    }
+
+    .task-sub {
+      font-size: 8px;
+      color: var(--t3);
+    }
+
+    .chev {
+      width: 5px;
+      height: 5px;
+      border-right: 1.5px solid var(--t4);
+      border-top: 1.5px solid var(--t4);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .badge.urgente {
+      background: #FEF0F0;
+      color: #A32D2D;
+    }
+
+    .badge.media {
+      background: var(--sky5);
+      color: var(--slate);
+    }
+
+    .badge.baja {
+      background: var(--grn4);
+      color: #27500A;
+    }
+
+    .alert-banner {
+      margin: 6px 14px;
+      background: var(--sky5);
+      border-radius: 9px;
+      border: 1px solid var(--sky3);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      color: var(--t2);
+    }
+
+    .alert-banner svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .alert-link {
+      color: var(--sky);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* PANTALLA GANADO */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sky5);
+      border: 1px solid var(--wht3);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin: 4px 14px;
+      font-size: 9px;
+    }
+
+    .search-bar svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      font-size: 9px;
+      outline: none;
+      font-family: inherit;
+      color: var(--t3);
+    }
+
+    .search-bar input::placeholder {
+      color: var(--t4);
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      padding: 4px 14px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--wht3);
+      background: var(--sky5);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--t3);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .chip.on {
+      background: var(--sky);
+      color: white;
+      border-color: var(--sky);
+    }
+
+    .animal-row {
+      display: flex;
+      align-items: stretch;
+      gap: 9px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .animal-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .animal-content {
+      flex: 1;
+    }
+
+    .animal-code {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 2px;
+    }
+
+    .animal-meta {
+      font-size: 8px;
+      color: var(--t3);
+      margin-bottom: 4px;
+    }
+
+    .pbar {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--wht3);
+      overflow: hidden;
+    }
+
+    .pfill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--sky);
+    }
+
+    .pfill.grn {
+      background: var(--grn);
+    }
+
+    .pfill.amb {
+      background: var(--amb);
+    }
+
+    .pfill.pur {
+      background: #7F77DD;
+    }
+
+    /* PANTALLA PALMA */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 8px 14px;
+    }
+
+    .lote-card {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      padding: 9px;
+      text-align: center;
+    }
+
+    .lote-card.renovacion {
+      border: 1px solid rgba(233, 162, 59, 0.3);
+    }
+
+    .lote-num {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 3px;
+    }
+
+    .lote-card.renovacion .lote-num {
+      color: var(--amb);
+    }
+
+    .lote-ha {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 1px;
+    }
+
+    .lote-label {
+      font-size: 8px;
+      color: var(--t3);
+      margin-bottom: 5px;
+    }
+
+    .lote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 8px;
+      color: var(--t3);
+      margin-bottom: 5px;
+    }
+
+    .lote-meta svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .lote-cosecha {
+      background: var(--grn4);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #27500A;
+      text-align: center;
+    }
+
+    .lote-card.renovacion .lote-cosecha {
+      background: #FFF7ED;
+      color: #633806;
+    }
+
+    /* PANTALLA FINANZAS */
+    .balance-card {
+      margin: 6px 14px;
+      background: var(--sky4);
+      border-radius: 12px;
+      border: 1px solid var(--sky3);
+      padding: 10px;
+    }
+
+    .balance-label {
+      font-size: 9px;
+      color: var(--t3);
+      margin-bottom: 4px;
+    }
+
+    .balance-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--t1);
+      letter-spacing: -1px;
+      margin-bottom: 2px;
+    }
+
+    .balance-trend {
+      font-size: 9px;
+      color: var(--grn);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .balance-subs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .balance-sub {
+      background: white;
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .balance-sub-label {
+      font-size: 8px;
+      color: var(--t3);
+      margin-bottom: 2px;
+    }
+
+    .balance-sub-val {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .balance-sub-val.grn {
+      color: var(--grn);
+    }
+
+    .balance-sub-val.dan {
+      color: var(--dan);
+    }
+
+    .move-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .move-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .move-icon.up {
+      background: rgba(82, 183, 136, 0.1);
+    }
+
+    .move-icon.down {
+      background: rgba(217, 92, 92, 0.1);
+    }
+
+    .move-content {
+      flex: 1;
+    }
+
+    .move-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 2px;
+    }
+
+    .move-type {
+      font-size: 8px;
+      color: var(--t3);
+    }
+
+    .move-value {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .move-value.grn {
+      color: var(--grn);
+    }
+
+    .move-value.dan {
+      color: var(--dan);
+    }
+
+    /* PANTALLA WORKER */
+    .worker-header {
+      background: var(--sky4);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .worker-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .worker-left {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .worker-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--grn3);
+      color: #1A4731;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .worker-info h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--t1);
+      margin: 0;
+    }
+
+    .worker-info p {
+      font-size: 9px;
+      color: var(--t3);
+      margin: 2px 0 0;
+    }
+
+    .worker-badge {
+      background: var(--grn3);
+      border-radius: 6px;
+      padding: 4px 8px;
+      text-align: right;
+    }
+
+    .worker-badge-top {
+      font-size: 8px;
+      font-weight: 700;
+      color: #27500A;
+    }
+
+    .worker-badge-sub {
+      font-size: 8px;
+      color: #3B6D11;
+    }
+
+    .btn-turno {
+      width: calc(100% - 28px);
+      background: var(--sky);
+      color: white;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      margin: 8px 14px 4px;
+    }
+
+    .task-card {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      margin: 4px 14px;
+      overflow: hidden;
+    }
+
+    .task-item {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--sep);
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .task-item-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    .task-buttons {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .task-btn {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--wht2);
+      color: var(--t3);
+      font-size: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .task-btn.active {
+      background: var(--sky5);
+      border: 1.5px solid var(--sky3);
+      color: var(--slate);
+    }
+
+    .novedad-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid rgba(217, 92, 92, 0.2);
+      border-radius: 10px;
+      margin: 0 14px;
+      font-size: 9px;
+    }
+
+    .novedad-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .novedad-content {
+      flex: 1;
+    }
+
+    .novedad-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    .novedad-time {
+      font-size: 8px;
+      color: var(--t3);
+    }
+
+    /* PANTALLA SISTEMA DE COLOR */
+    .color-page {
+      padding: 0;
+      background: var(--wht);
+    }
+
+    .color-section {
+      padding: 16px;
+    }
+
+    .section-h {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--t1);
+      margin-bottom: 12px;
+    }
+
+    .color-cards {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .color-card {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      padding: 10px;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .swatch {
+      flex: 1;
+      height: 28px;
+      border-radius: 6px;
+    }
+
+    .color-card h3 {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      margin: 0 0 3px;
+    }
+
+    .color-card p {
+      font-size: 9px;
+      color: var(--t3);
+      margin: 0;
+    }
+
+    .code-box {
+      background: var(--sky5);
+      border: 1px solid var(--sky3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      color: var(--slate);
+      line-height: 1.8;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: pre;
+      margin-bottom: 16px;
+    }
+
+    .code-box::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inspiracion-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .insp-card {
+      background: white;
+      border-radius: 11px;
+      border: 1px solid var(--sep);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .insp-icon {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 6px;
+    }
+
+    .insp-card h4 {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--t1);
+      margin: 0 0 2px;
+    }
+
+    .insp-card p {
+      font-size: 8px;
+      color: var(--t3);
+      margin: 0;
+    }
+
+    /* PANTALLA OCULTA - SISTEMA */
+    .screen.sistema-screen {
+      display: none;
+      flex-direction: column;
+      background: var(--wht);
+    }
+
+    .screen.sistema-screen.on {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 style="text-align: center; margin-bottom: 20px; color: var(--t1);">FincaApp — Mockup Interactivo</h1>
+
+    <!-- TABS DE NAVEGACIÓN -->
+    <div class="tabs">
+      <button class="tab on" onclick="switchScreen('login')">Login</button>
+      <button class="tab" onclick="switchScreen('dash')">Dashboard</button>
+      <button class="tab" onclick="switchScreen('ganado')">Ganado</button>
+      <button class="tab" onclick="switchScreen('palma')">Palma</button>
+      <button class="tab" onclick="switchScreen('finanzas')">Finanzas</button>
+      <button class="tab" onclick="switchScreen('worker')">Trabajador</button>
+      <button class="tab" onclick="switchScreen('sistema')">Color</button>
+    </div>
+
+    <!-- MARCO DE TELÉFONO -->
+    <div class="phone-wrapper">
+      <div class="phone">
+        <div class="dyn"></div>
+
+        <div id="phone-content" class="phone-content">
+          <!-- PANTALLA LOGIN -->
+          <div id="login" class="screen on">
+            <div class="login-content">
+              <div class="app-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.8">
+                  <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z" />
+                  <circle cx="12" cy="9" r="2.5" />
+                </svg>
+              </div>
+
+              <div class="login-title">Bienvenido</div>
+              <div class="login-subtitle">Gestión de tu finca</div>
+
+              <div class="form-group">
+                <label class="form-label">Correo electrónico</label>
+                <div class="form-input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.8">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M22 6L12 13 2 6" />
+                  </svg>
+                  <input type="email" value="admin@finca.com" readonly />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <div class="form-input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.8">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <input type="password" value="••••••••" readonly />
+                </div>
+              </div>
+
+              <button class="btn-sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+                Iniciar sesión
+              </button>
+
+              <div class="forgot-link">¿Olvidaste tu contraseña?</div>
+
+              <div class="divider"></div>
+
+              <div class="role-pills">
+                <div class="pill">
+                  <svg viewBox="0 0 24 24" fill="var(--sky)" style="width: 12px; height: 12px;">
+                    <path d="M12 1l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 1z" />
+                  </svg>
+                  Admin
+                </div>
+                <div class="pill">
+                  <svg viewBox="0 0 24 24" fill="var(--grn)" style="width: 12px; height: 12px;">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                  </svg>
+                  Trabajador
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA DASHBOARD -->
+          <div id="dash" class="screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.8" style="width: 12px; height: 12px;">
+                <path d="M3 9l4-4 8 8M3 15l4-4 8 8" />
+              </svg>
+            </div>
+
+            <div class="header">
+              <div class="header-top">
+                <div class="header-left">
+                  <p style="margin: 0 0 1px; font-size: 9px; color: var(--t3);">Buenos días,</p>
+                  <h1>Carlos Rodríguez</h1>
+                </div>
+                <div class="header-right">
+                  <div class="notif-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="1.8">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <div class="notif-count">2</div>
+                  </div>
+                  <div class="avatar">CR</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2x2">
+              <div class="kcard sky">
+                <div class="kcard-lbl">Animales</div>
+                <div class="kcard-val">248</div>
+                <div class="kcard-trend grn">↑ 3 este mes</div>
+              </div>
+              <div class="kcard grn">
+                <div class="kcard-lbl">Palma activa</div>
+                <div class="kcard-val">42 ha</div>
+                <div class="kcard-trend grn">↑ 8 lotes</div>
+              </div>
+              <div class="kcard sky2">
+                <div class="kcard-lbl">Ingresos</div>
+                <div class="kcard-val">$18.4M</div>
+                <div class="kcard-trend grn">↑ 12%</div>
+              </div>
+              <div class="kcard amb">
+                <div class="kcard-lbl">Gastos</div>
+                <div class="kcard-val">$6.2M</div>
+                <div class="kcard-trend amb">↑ 4%</div>
+              </div>
+            </div>
+
+            <div class="chart">
+              <div class="chart-title">
+                <span>Ingresos vs Gastos</span>
+                <div class="chart-legend">
+                  <span><span class="legend-dot" style="background: var(--sky);"></span>Ing.</span>
+                  <span><span class="legend-dot" style="background: var(--amb);"></span>Gas.</span>
+                </div>
+              </div>
+              <div class="bars">
+                <div class="bar-col">
+                  <div class="bar-group">
+                    <div class="bar" style="height: 27px;"></div>
+                    <div class="bar amb" style="height: 13px;"></div>
+                  </div>
+                  <div class="bar-label">E</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-group">
+                    <div class="bar" style="height: 23px;"></div>
+                    <div class="bar amb" style="height: 11px;"></div>
+                  </div>
+                  <div class="bar-label">F</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-group">
+                    <div class="bar" style="height: 33px;"></div>
+                    <div class="bar amb" style="height: 17px;"></div>
+                  </div>
+                  <div class="bar-label">M</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-group">
+                    <div class="bar" style="height: 38px;"></div>
+                    <div class="bar amb" style="height: 16px;"></div>
+                  </div>
+                  <div class="bar-label">A</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-group">
+                    <div class="bar" style="height: 44px;"></div>
+                    <div class="bar amb" style="height: 19px;"></div>
+                  </div>
+                  <div class="bar-label">M</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Tareas del día</div>
+
+            <div class="task-row">
+              <div class="task-icon" style="background: rgba(239,68,68,.1);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--dan)" stroke-width="1.8" style="width: 16px; height: 16px;">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+              </div>
+              <div class="task-content">
+                <div class="task-title">Vacunación lote B3</div>
+                <div class="task-sub">Pedro Gómez · 8:00 am</div>
+              </div>
+              <div class="badge urgente">Urgente</div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="task-row">
+              <div class="task-icon" style="background: var(--sky5);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.8" style="width: 16px; height: 16px;">
+                  <path d="M6 3h12c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2z" />
+                  <path d="M9 8h6M9 12h6M9 16h3" />
+                </svg>
+              </div>
+              <div class="task-content">
+                <div class="task-title">Fertilización Lote A1</div>
+                <div class="task-sub">Juan López · 2:00 pm</div>
+              </div>
+              <div class="badge media">Media</div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="task-row">
+              <div class="task-icon" style="background: var(--grn4);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--grn)" stroke-width="1.8" style="width: 16px; height: 16px;">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <path d="M9 10h6M9 14h6" />
+                </svg>
+              </div>
+              <div class="task-content">
+                <div class="task-title">Inventario bodega</div>
+                <div class="task-sub">María Torres · Mañana</div>
+              </div>
+              <div class="badge baja">Baja</div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="alert-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6M12 18h.01" />
+              </svg>
+              <span>Vacuna BOV-019 en 3 días</span>
+              <span class="alert-link">Ver</span>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="bnav">
+              <div class="bn on">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 22V12h6v10" />
+                </svg>
+                <span>Inicio</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <path d="M12 6v12M6 12h12" />
+                </svg>
+                <span>Ganado</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 6l4-3 8 8 4-4m0 0v5m0-5h-5" />
+                </svg>
+                <span>Palma</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 1v22M3 7h18M3 17h18" />
+                </svg>
+                <span>Finanzas</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 3v18M3 15h18" />
+                </svg>
+                <span>Más</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA GANADO -->
+          <div id="ganado" class="screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.8" style="width: 12px; height: 12px;">
+                <path d="M3 9l4-4 8 8M3 15l4-4 8 8" />
+              </svg>
+            </div>
+
+            <div class="header">
+              <div class="header-top">
+                <div class="header-left">
+                  <h1>Inventario</h1>
+                  <p>248 animales registrados</p>
+                </div>
+                <button class="btn-sky" style="padding: 6px 10px; font-size: 9px;">
+                  <svg viewBox="0 0 24 24" fill="white" style="width: 12px; height: 12px;">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Nuevo
+                </button>
+              </div>
+            </div>
+
+            <div class="search-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.8">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input type="text" placeholder="Buscar por código o raza..." />
+            </div>
+
+            <div class="chips">
+              <div class="chip on">Todos</div>
+              <div class="chip">Bovinos</div>
+              <div class="chip">Equinos</div>
+              <div class="chip">Activos</div>
+            </div>
+
+            <div class="animal-row">
+              <div class="animal-avatar" style="background: var(--sky5);">
+                <svg viewBox="0 0 24 24" fill="var(--sky)" style="width: 18px; height: 18px;">
+                  <path d="M4 8c0-2 2-4 4-4h8c2 0 4 2 4 4v2H4V8z" />
+                  <path d="M6 10v6h3v-3h6v3h3v-6" />
+                </svg>
+              </div>
+              <div class="animal-content">
+                <div class="animal-code">BOV-001 Brahman</div>
+                <div class="animal-meta">480kg · 4 años · Lote A</div>
+                <div class="pbar"><div class="pfill" style="width: 80%;"></div></div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="animal-row">
+              <div class="animal-avatar" style="background: var(--grn4);">
+                <svg viewBox="0 0 24 24" fill="var(--grn)" style="width: 18px; height: 18px;">
+                  <path d="M4 8c0-2 2-4 4-4h8c2 0 4 2 4 4v2H4V8z" />
+                  <path d="M6 10v6h3v-3h6v3h3v-6" />
+                </svg>
+              </div>
+              <div class="animal-content">
+                <div class="animal-code">BOV-002 Holstein</div>
+                <div class="animal-meta">390kg · 3 años · Lote B</div>
+                <div class="pbar"><div class="pfill grn" style="width: 65%;"></div></div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="animal-row">
+              <div class="animal-avatar" style="background: #F5F0FF;">
+                <svg viewBox="0 0 24 24" fill="#7F77DD" style="width: 18px; height: 18px;">
+                  <path d="M5 9h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2z" />
+                  <path d="M4 11v6c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-6" />
+                </svg>
+              </div>
+              <div class="animal-content">
+                <div class="animal-code">EQU-001 Criolla</div>
+                <div class="animal-meta">320kg · 6 años · Potrero</div>
+                <div class="pbar"><div class="pfill pur" style="width: 50%;"></div></div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="animal-row">
+              <div class="animal-avatar" style="background: #FFF7ED;">
+                <svg viewBox="0 0 24 24" fill="var(--amb)" style="width: 18px; height: 18px;">
+                  <path d="M4 8c0-2 2-4 4-4h8c2 0 4 2 4 4v2H4V8z" />
+                  <path d="M6 10v6h3v-3h6v3h3v-6" />
+                </svg>
+              </div>
+              <div class="animal-content">
+                <div class="animal-code">BOV-003 Cebú</div>
+                <div class="animal-meta">240kg · 2 años · Lote A</div>
+                <div class="pbar"><div class="pfill amb" style="width: 38%;"></div></div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div class="animal-row">
+              <div class="animal-avatar" style="background: var(--sky5);">
+                <svg viewBox="0 0 24 24" fill="var(--sky)" style="width: 18px; height: 18px;">
+                  <path d="M4 8c0-2 2-4 4-4h8c2 0 4 2 4 4v2H4V8z" />
+                  <path d="M6 10v6h3v-3h6v3h3v-6" />
+                </svg>
+              </div>
+              <div class="animal-content">
+                <div class="animal-code">BOV-004 Simmental</div>
+                <div class="animal-meta">520kg · 5 años · Lote C</div>
+                <div class="pbar"><div class="pfill" style="width: 90%;"></div></div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="bnav">
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 22V12h6v10" />
+                </svg>
+                <span>Inicio</span>
+              </div>
+              <div class="bn on">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <path d="M12 6v12M6 12h12" />
+                </svg>
+                <span>Ganado</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 6l4-3 8 8 4-4m0 0v5m0-5h-5" />
+                </svg>
+                <span>Palma</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 1v22M3 7h18M3 17h18" />
+                </svg>
+                <span>Finanzas</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 3v18M3 15h18" />
+                </svg>
+                <span>Más</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA PALMA -->
+          <div id="palma" class="screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.8" style="width: 12px; height: 12px;">
+                <path d="M3 9l4-4 8 8M3 15l4-4 8 8" />
+              </svg>
+            </div>
+
+            <div class="header">
+              <div class="header-top">
+                <div class="header-left">
+                  <h1>Palma de aceite</h1>
+                  <p>42 ha · 8 lotes activos</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2x2">
+              <div class="kcard grn">
+                <div class="kcard-lbl">Producción abr.</div>
+                <div class="kcard-val">38.6 t</div>
+                <div class="kcard-trend grn">↑ 8% vs mar.</div>
+              </div>
+              <div class="kcard sky">
+                <div class="kcard-lbl">Lotes activos</div>
+                <div class="kcard-val">7 / 8</div>
+                <div class="kcard-trend amber" style="color: var(--amb);">1 en renovac.</div>
+              </div>
+            </div>
+
+            <div class="chart">
+              <div class="chart-title">
+                <span>Producción ton TRF</span>
+                <div class="chart-legend">
+                  <span>6 meses</span>
+                </div>
+              </div>
+              <div class="bars" style="height: 80px;">
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 28px; opacity: 0.4;"></div>
+                  <div class="bar-label">N</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 24px; opacity: 0.55;"></div>
+                  <div class="bar-label">D</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 34px; opacity: 0.65;"></div>
+                  <div class="bar-label">E</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 42px; opacity: 0.8;"></div>
+                  <div class="bar-label">F</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 38px; opacity: 0.9;"></div>
+                  <div class="bar-label">M</div>
+                </div>
+                <div class="bar-col">
+                  <div class="bar grn" style="height: 50px; opacity: 1;"></div>
+                  <div class="bar-label">A</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Lotes</div>
+
+            <div class="grid-2">
+              <div class="lote-card">
+                <div class="lote-num">LOTE A1</div>
+                <div class="lote-ha">8.5</div>
+                <div class="lote-label">hectáreas</div>
+                <div class="lote-meta">
+                  <svg viewBox="0 0 24 24" fill="var(--t3)">
+                    <path d="M12 2l3 8h8l-6.5 5 2.5 7.5-6.5-5-6.5 5 2.5-7.5-6.5-5h8z" />
+                  </svg>
+                  1.240
+                </div>
+                <div class="lote-cosecha">18.2 t</div>
+              </div>
+
+              <div class="lote-card">
+                <div class="lote-num">LOTE B1</div>
+                <div class="lote-ha">10.2</div>
+                <div class="lote-label">hectáreas</div>
+                <div class="lote-meta">
+                  <svg viewBox="0 0 24 24" fill="var(--t3)">
+                    <path d="M12 2l3 8h8l-6.5 5 2.5 7.5-6.5-5-6.5 5 2.5-7.5-6.5-5h8z" />
+                  </svg>
+                  1.480
+                </div>
+                <div class="lote-cosecha">22.5 t</div>
+              </div>
+
+              <div class="lote-card renovacion">
+                <div class="lote-num">LOTE B2</div>
+                <div class="lote-ha">7.8</div>
+                <div class="lote-label">hectáreas</div>
+                <div class="lote-meta">
+                  <svg viewBox="0 0 24 24" fill="var(--amb)">
+                    <path d="M12 2l3 8h8l-6.5 5 2.5 7.5-6.5-5-6.5 5 2.5-7.5-6.5-5h8z" />
+                  </svg>
+                  Renovando
+                </div>
+                <div class="lote-cosecha">Renovando</div>
+              </div>
+
+              <div class="lote-card">
+                <div class="lote-num">LOTE A2</div>
+                <div class="lote-ha">6.0</div>
+                <div class="lote-label">hectáreas</div>
+                <div class="lote-meta">
+                  <svg viewBox="0 0 24 24" fill="var(--t3)">
+                    <path d="M12 2l3 8h8l-6.5 5 2.5 7.5-6.5-5-6.5 5 2.5-7.5-6.5-5h8z" />
+                  </svg>
+                  880
+                </div>
+                <div class="lote-cosecha">12.8 t</div>
+              </div>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="bnav">
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 22V12h6v10" />
+                </svg>
+                <span>Inicio</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <path d="M12 6v12M6 12h12" />
+                </svg>
+                <span>Ganado</span>
+              </div>
+              <div class="bn on">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 6l4-3 8 8 4-4m0 0v5m0-5h-5" />
+                </svg>
+                <span>Palma</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 1v22M3 7h18M3 17h18" />
+                </svg>
+                <span>Finanzas</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 3v18M3 15h18" />
+                </svg>
+                <span>Más</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA FINANZAS -->
+          <div id="finanzas" class="screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.8" style="width: 12px; height: 12px;">
+                <path d="M3 9l4-4 8 8M3 15l4-4 8 8" />
+              </svg>
+            </div>
+
+            <div class="header">
+              <div class="header-top">
+                <div class="header-left">
+                  <h1>Finanzas</h1>
+                  <p>Mayo 2026</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="balance-card">
+              <div class="balance-label">Balance del mes</div>
+              <div class="balance-value">$12.2M</div>
+              <div class="balance-trend">↑ +$1.4M vs abril</div>
+              <div class="balance-subs">
+                <div class="balance-sub">
+                  <div class="balance-sub-label">Ingresos</div>
+                  <div class="balance-sub-val grn">$18.4M</div>
+                </div>
+                <div class="balance-sub">
+                  <div class="balance-sub-label">Gastos</div>
+                  <div class="balance-sub-val dan">$6.2M</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Movimientos</div>
+
+            <div class="move-row">
+              <div class="move-icon up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--grn)" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <line x1="12" y1="19" x2="12" y2="5" />
+                  <polyline points="5 12 12 5 19 12" />
+                </svg>
+              </div>
+              <div class="move-content">
+                <div class="move-title">Venta palma</div>
+                <div class="move-type">Extractora Palma · 02 may</div>
+              </div>
+              <div class="move-value grn">+$8.2M</div>
+            </div>
+
+            <div class="move-row">
+              <div class="move-icon up">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--grn)" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <line x1="12" y1="19" x2="12" y2="5" />
+                  <polyline points="5 12 12 5 19 12" />
+                </svg>
+              </div>
+              <div class="move-content">
+                <div class="move-title">Venta 3 novillos</div>
+                <div class="move-type">Ganadería · 01 may</div>
+              </div>
+              <div class="move-value grn">+$4.8M</div>
+            </div>
+
+            <div class="move-row">
+              <div class="move-icon down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--dan)" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              </div>
+              <div class="move-content">
+                <div class="move-title">Medicamentos vet.</div>
+                <div class="move-type">Insumos · 30 abr</div>
+              </div>
+              <div class="move-value dan">-$340K</div>
+            </div>
+
+            <div class="move-row">
+              <div class="move-icon down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--dan)" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              </div>
+              <div class="move-content">
+                <div class="move-title">Fertilizantes A1</div>
+                <div class="move-type">Insumos · 29 abr</div>
+              </div>
+              <div class="move-value dan">-$820K</div>
+            </div>
+
+            <div class="move-row">
+              <div class="move-icon down">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--dan)" stroke-width="1.8" style="width: 14px; height: 14px;">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <polyline points="19 12 12 19 5 12" />
+                </svg>
+              </div>
+              <div class="move-content">
+                <div class="move-title">Nómina abril</div>
+                <div class="move-type">Personal · 28 abr</div>
+              </div>
+              <div class="move-value dan">-$3.1M</div>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="bnav">
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 22V12h6v10" />
+                </svg>
+                <span>Inicio</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <path d="M12 6v12M6 12h12" />
+                </svg>
+                <span>Ganado</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 6l4-3 8 8 4-4m0 0v5m0-5h-5" />
+                </svg>
+                <span>Palma</span>
+              </div>
+              <div class="bn on">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 1v22M3 7h18M3 17h18" />
+                </svg>
+                <span>Finanzas</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 3v18M3 15h18" />
+                </svg>
+                <span>Más</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA TRABAJADOR -->
+          <div id="worker" class="screen">
+            <div class="status-bar">
+              <span>9:41</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.8" style="width: 12px; height: 12px;">
+                <path d="M3 9l4-4 8 8M3 15l4-4 8 8" />
+              </svg>
+            </div>
+
+            <div class="worker-header">
+              <div class="worker-top">
+                <div class="worker-left">
+                  <div class="worker-avatar">PG</div>
+                  <div class="worker-info">
+                    <h2>Pedro Gómez</h2>
+                    <p>Vaquero · Área ganadera</p>
+                  </div>
+                </div>
+                <div class="worker-badge">
+                  <div class="worker-badge-top">EN TURNO</div>
+                  <div class="worker-badge-sub">desde 6:00 am</div>
+                </div>
+              </div>
+              <button class="btn-turno">Registrar salida · 9:41 am</button>
+            </div>
+
+            <div class="section-title">Mis tareas de hoy</div>
+
+            <div class="task-card">
+              <div class="task-item">
+                <div class="task-header">
+                  <div class="task-item-title">Vacunación fiebre aftosa</div>
+                  <div class="badge urgente">Urgente</div>
+                </div>
+                <div class="task-sub">Lote B3 · 45 animales · 8:00 am</div>
+                <div class="task-buttons">
+                  <button class="task-btn">Pendiente</button>
+                  <button class="task-btn">En curso</button>
+                  <button class="task-btn">Listo ✓</button>
+                </div>
+              </div>
+
+              <div class="task-item">
+                <div class="task-header">
+                  <div class="task-item-title">Control de peso bovinos</div>
+                  <div class="badge media">Media</div>
+                </div>
+                <div class="task-sub">Lote A · 12 animales · 2:00 pm</div>
+                <div class="task-buttons">
+                  <button class="task-btn active">Pendiente</button>
+                  <button class="task-btn">En curso</button>
+                  <button class="task-btn">Listo ✓</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Novedad reportada</div>
+
+            <div class="novedad-row">
+              <div class="novedad-icon">
+                <svg viewBox="0 0 24 24" fill="var(--dan)" style="width: 14px; height: 14px;">
+                  <path d="M12 2L2 20h20Z" />
+                </svg>
+              </div>
+              <div class="novedad-content">
+                <div class="novedad-title">BOV-023 con cojera</div>
+                <div class="novedad-time">Hoy · Sin atender</div>
+              </div>
+              <div class="chev"></div>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <div class="bnav">
+              <div class="bn on">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <path d="M9 22V12h6v10" />
+                </svg>
+                <span>Inicio</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <span>Tareas</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3.05h16.94a2 2 0 0 0 1.71-3.05L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>Novedades</span>
+              </div>
+              <div class="bn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                </svg>
+                <span>Perfil</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANTALLA SISTEMA DE COLOR -->
+          <div id="sistema" class="screen sistema-screen">
+            <div class="color-page">
+              <div class="color-section">
+                <h2 class="section-h">Paleta Principal</h2>
+
+                <div class="color-cards">
+                  <div class="color-card">
+                    <div class="swatches">
+                      <div class="swatch" style="background: #EBF6FD;"></div>
+                      <div class="swatch" style="background: #D6EEFA;"></div>
+                      <div class="swatch" style="background: #A8D8F0;"></div>
+                      <div class="swatch" style="background: #6DB8E2;"></div>
+                      <div class="swatch" style="background: #4BA3D3;"></div>
+                      <div class="swatch" style="background: #2D4A5E;"></div>
+                      <div class="swatch" style="background: #1C3344;"></div>
+                    </div>
+                    <h3>Azul Cielo</h3>
+                    <p>Primario · acciones · info</p>
+                  </div>
+
+                  <div class="color-card">
+                    <div class="swatches">
+                      <div class="swatch" style="background: #F0FAF2;"></div>
+                      <div class="swatch" style="background: #D8F3DC;"></div>
+                      <div class="swatch" style="background: #B7E4C7;"></div>
+                      <div class="swatch" style="background: #74C69D;"></div>
+                      <div class="swatch" style="background: #52B788;"></div>
+                      <div class="swatch" style="background: #2D8A65;"></div>
+                      <div class="swatch" style="background: #1A5C42;"></div>
+                    </div>
+                    <h3>Verde Campo</h3>
+                    <p>Éxito · ingresos · naturaleza</p>
+                  </div>
+
+                  <div class="color-card">
+                    <div class="swatches">
+                      <div class="swatch" style="background: #FFFFFF;"></div>
+                      <div class="swatch" style="background: #F8FBFF;"></div>
+                      <div class="swatch" style="background: #EEF4FA;"></div>
+                      <div class="swatch" style="background: #E0ECF5;"></div>
+                      <div class="swatch" style="background: #A8C6D8;"></div>
+                      <div class="swatch" style="background: #6B90A8;"></div>
+                      <div class="swatch" style="background: #3A5C74;"></div>
+                    </div>
+                    <h3>Blanco Nube</h3>
+                    <p>Fondos · superficies · texto</p>
+                  </div>
+                </div>
+
+                <h3 class="section-h" style="margin-top: 14px;">Tokens en Flutter</h3>
+
+                <div class="code-box">skyBlue:    Color(0xFF4BA3D3),
+skyLight:   Color(0xFFD6EEFA),
+cloudWhite: Color(0xFFF8FBFF),
+fieldGreen: Color(0xFF52B788),
+greenLight: Color(0xFFD8F3DC),
+slateText:  Color(0xFF1C3344),
+mutedText:  Color(0xFF6B90A8),
+alertAmber: Color(0xFFE9A23B),
+dangerRed:  Color(0xFFD95C5C),</div>
+
+                <h3 class="section-h">Inspiración Agro</h3>
+
+                <div class="inspiracion-grid">
+                  <div class="insp-card">
+                    <svg class="insp-icon" viewBox="0 0 24 24" fill="var(--sky)">
+                      <rect x="4" y="2" width="16" height="20" rx="2" />
+                      <path d="M8 7h8M8 12h8M8 17h4" stroke="white" fill="none" stroke-width="1.5" />
+                    </svg>
+                    <h4>FarmLogs</h4>
+                    <p>Referente agro USA</p>
+                  </div>
+
+                  <div class="insp-card">
+                    <svg class="insp-icon" viewBox="0 0 24 24" fill="var(--grn)">
+                      <path d="M12 2c2 1 4 0 5 2 1-2 3-1 5-2-1 3 0 6 2 8 0 4-3 8-7 9-4-1-7-5-7-9 2-2 3-5 2-8z" />
+                    </svg>
+                    <h4>Agrivi</h4>
+                    <p>Gestión cultivos EU</p>
+                  </div>
+
+                  <div class="insp-card">
+                    <svg class="insp-icon" viewBox="0 0 24 24" fill="var(--amb)">
+                      <path d="M12 3l8 4.5v5.5c0 5-8 8-8 8s-8-3-8-8V7.5L12 3z" />
+                      <path d="M9 12l2 2 4-4" stroke="white" fill="none" stroke-width="1.5" />
+                    </svg>
+                    <h4>Granjas App</h4>
+                    <p>Latinoamérica</p>
+                  </div>
+
+                  <div class="insp-card">
+                    <svg class="insp-icon" viewBox="0 0 24 24" fill="var(--sky)">
+                      <path d="M18 10h-1.26A6 6 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                    </svg>
+                    <h4>Climate Corp</h4>
+                    <p>Datos clima + campo</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchScreen(screenId) {
+      // Remover clase "on" de todos los tabs
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('on');
+      });
+
+      // Agregar clase "on" al tab clickeado
+      event.target.classList.add('on');
+
+      // Ocultar todas las pantallas
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('on');
+      });
+
+      // Mostrar la pantalla seleccionada
+      const screen = document.getElementById(screenId);
+      if (screen) {
+        screen.classList.add('on');
+
+        // Actualizar bottom nav si no es la pantalla sistema
+        if (screenId !== 'sistema') {
+          updateBottomNav(screenId);
+        }
+      }
+    }
+
+    function updateBottomNav(screenId) {
+      const screen = document.getElementById(screenId);
+      if (!screen) return;
+
+      const bnav = screen.querySelector('.bnav');
+      if (!bnav) return;
+
+      bnav.querySelectorAll('.bn').forEach(bn => {
+        bn.classList.remove('on');
+      });
+
+      // Determinar cuál navItem debe estar activo
+      let navIndex = 0;
+      if (screenId === 'dash') navIndex = 0;
+      else if (screenId === 'ganado') navIndex = 1;
+      else if (screenId === 'palma') navIndex = 2;
+      else if (screenId === 'finanzas') navIndex = 3;
+      else if (screenId === 'worker') navIndex = 0;
+
+      const bnItems = bnav.querySelectorAll('.bn');
+      if (bnItems[navIndex]) {
+        bnItems[navIndex].classList.add('on');
+      }
+    }
+
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', () => {
+      switchScreen('login');
+    });
+  </script>
+</body>
+</html>
