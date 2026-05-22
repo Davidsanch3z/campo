@@ -1,124 +1,107 @@
-import 'dart:io';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'dart:async';
+import 'package:uuid/uuid.dart';
 import '../../core/utils/either.dart';
 import '../../core/error/failure.dart';
 import '../../domain/repositories/task_repository.dart';
 import '../../domain/entities/task.dart' as domain;
+import '../local/database_helper.dart';
 
 class TaskRepositoryImpl implements TaskRepository {
-  final FirebaseFirestore _firestore;
-  final FirebaseStorage _storage;
+  final DatabaseHelper _dbHelper = DatabaseHelper();
+  final _uuid = const Uuid();
+  
+  final _tasksStreamController = StreamController<Either<Failure, List<domain.Task>>>.broadcast();
 
-  TaskRepositoryImpl({FirebaseFirestore? firestore, FirebaseStorage? storage})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _storage = storage ?? FirebaseStorage.instance;
+  TaskRepositoryImpl();
+
+  void _refreshTasks() async {
+    try {
+      final data = await _dbHelper.queryAll('tasks');
+      final list = data.map((d) => domain.Task(
+        id: d['id'] as String,
+        title: d['title'] as String,
+        description: d['description'] as String? ?? '',
+        assignedTo: d['assigned_to'] as String? ?? '',
+        assignedBy: '', // En offline usualmente es el admin local
+        area: d['area'] as String,
+        priority: d['priority'] as String,
+        status: d['status'] as String,
+        dueDate: DateTime.tryParse(d['due_date'] as String? ?? ''),
+        createdAt: DateTime.parse(d['updated_at'] as String),
+      )).toList();
+      _tasksStreamController.add(Right(list));
+    } catch (e) {
+      _tasksStreamController.add(Left(Failure('Error local: $e')));
+    }
+  }
 
   @override
-  Stream<Either<Failure, List<domain.Task>>> watchAllTasks() async* {
-    try {
-      await for (final snap in _firestore.collection('tasks').orderBy('createdAt', descending: true).snapshots()) {
-        final list = snap.docs.map((d) {
-          final m = d.data();
-          return domain.Task(
-            id: d.id,
-            title: m['title'] as String? ?? '',
-            description: m['description'] as String? ?? '',
-            assignedTo: m['assignedTo'] as String? ?? '',
-            assignedBy: m['assignedBy'] as String? ?? '',
-            area: m['area'] as String? ?? '',
-            priority: m['priority'] as String? ?? 'media',
-            status: m['status'] as String? ?? 'pendiente',
-            dueDate: (m['dueDate'] as Timestamp?)?.toDate(),
-            completedAt: (m['completedAt'] as Timestamp?)?.toDate(),
-            evidencePhotoUrl: m['evidencePhotoUrl'] as String?,
-            notes: m['notes'] as String?,
-            createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          );
-        }).toList();
-        yield Right(list);
-      }
-    } catch (e) {
-      yield Left(Failure('Error leyendo tareas: ${e.toString()}'));
-    }
+  Stream<Either<Failure, List<domain.Task>>> watchAllTasks() {
+    _refreshTasks();
+    return _tasksStreamController.stream;
   }
 
   @override
   Stream<Either<Failure, List<domain.Task>>> watchTasksForWorker(String workerId) async* {
-    try {
-      await for (final snap in _firestore.collection('tasks').where('assignedTo', isEqualTo: workerId).orderBy('createdAt', descending: true).snapshots()) {
-        final list = snap.docs.map((d) {
-          final m = d.data();
-          return domain.Task(
-            id: d.id,
-            title: m['title'] as String? ?? '',
-            description: m['description'] as String? ?? '',
-            assignedTo: m['assignedTo'] as String? ?? '',
-            assignedBy: m['assignedBy'] as String? ?? '',
-            area: m['area'] as String? ?? '',
-            priority: m['priority'] as String? ?? 'media',
-            status: m['status'] as String? ?? 'pendiente',
-            dueDate: (m['dueDate'] as Timestamp?)?.toDate(),
-            completedAt: (m['completedAt'] as Timestamp?)?.toDate(),
-            evidencePhotoUrl: m['evidencePhotoUrl'] as String?,
-            notes: m['notes'] as String?,
-            createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          );
-        }).toList();
-        yield Right(list);
-      }
-    } catch (e) {
-      yield Left(Failure('Error leyendo tareas del trabajador: ${e.toString()}'));
-    }
+    final db = await _dbHelper.database;
+    final res = await db.query('tasks', where: 'assigned_to = ?', whereArgs: [workerId]);
+    final list = res.map((d) => domain.Task(
+      id: d['id'] as String,
+      title: d['title'] as String,
+      description: d['description'] as String? ?? '',
+      assignedTo: d['assigned_to'] as String? ?? '',
+      assignedBy: '',
+      area: d['area'] as String,
+      priority: d['priority'] as String,
+      status: d['status'] as String,
+      dueDate: DateTime.tryParse(d['due_date'] as String? ?? ''),
+      createdAt: DateTime.parse(d['updated_at'] as String),
+    )).toList();
+    yield Right(list);
   }
 
-  Map<String, dynamic> _toMap(domain.Task t) => {
+  Map<String, dynamic> _toLocalMap(domain.Task t) => {
+    'id': t.id.isEmpty ? _uuid.v4() : t.id,
     'title': t.title,
     'description': t.description,
-    'assignedTo': t.assignedTo,
-    'assignedBy': t.assignedBy,
+    'assigned_to': t.assignedTo,
     'area': t.area,
     'priority': t.priority,
     'status': t.status,
-    'dueDate': t.dueDate,
-    'completedAt': t.completedAt,
-    'evidencePhotoUrl': t.evidencePhotoUrl,
-    'notes': t.notes,
-    'createdAt': t.createdAt,
+    'due_date': t.dueDate?.toIso8601String(),
+    'sync_status': 'pending',
+    'updated_at': DateTime.now().toIso8601String(),
   };
 
   @override
   Future<Either<Failure, void>> addTask(domain.Task task) async {
     try {
-      await _firestore.collection('tasks').add(_toMap(task));
+      final data = _toLocalMap(task);
+      await _dbHelper.insert('tasks', data);
+      await _dbHelper.addToSyncQueue('tasks', '/tasks', 'POST', data);
+      _refreshTasks();
       return const Right(null);
     } catch (e) {
-      return Left(Failure('Error creando tarea: ${e.toString()}'));
+      return Left(Failure('Error local: $e'));
     }
   }
 
   @override
   Future<Either<Failure, void>> updateTask(domain.Task task) async {
     try {
-      await _firestore.collection('tasks').doc(task.id).update(_toMap(task));
+      final data = _toLocalMap(task);
+      await _dbHelper.update('tasks', data);
+      await _dbHelper.addToSyncQueue('tasks', '/tasks/${task.id}', 'PUT', data);
+      _refreshTasks();
       return const Right(null);
     } catch (e) {
-      return Left(Failure('Error actualizando tarea: ${e.toString()}'));
+      return Left(Failure('Error local: $e'));
     }
   }
 
   @override
   Future<Either<Failure, String>> uploadEvidence(String taskId, String filePath) async {
-    try {
-      final file = File(filePath);
-      final ref = _storage.ref().child('tasks/$taskId/${DateTime.now().millisecondsSinceEpoch}_${file.uri.pathSegments.last}');
-      final uploadTask = await ref.putFile(file);
-      final url = await uploadTask.ref.getDownloadURL();
-      await _firestore.collection('tasks').doc(taskId).update({'evidencePhotoUrl': url});
-      return Right(url);
-    } catch (e) {
-      return Left(Failure('Error subiendo evidencia: ${e.toString()}'));
-    }
+    // TODO: Implementar subida de archivos a MySQL/Servidor
+    return Left(Failure('No implementado aún para MySQL'));
   }
 }

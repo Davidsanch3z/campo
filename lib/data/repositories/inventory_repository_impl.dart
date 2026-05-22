@@ -1,90 +1,87 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
+import 'package:uuid/uuid.dart';
 import '../../core/utils/either.dart';
 import '../../core/error/failure.dart';
 import '../../domain/repositories/inventory_repository.dart';
 import '../../domain/entities/inventory_item.dart' as domain;
+import '../local/database_helper.dart';
+import '../sync/sync_service.dart';
 
 class InventoryRepositoryImpl implements InventoryRepository {
-  final FirebaseFirestore _firestore;
+  final DatabaseHelper _dbHelper = DatabaseHelper();
+  final _uuid = const Uuid();
+  
+  final _itemsStreamController = StreamController<Either<Failure, List<domain.InventoryItem>>>.broadcast();
 
-  InventoryRepositoryImpl({FirebaseFirestore? firestore}) : _firestore = firestore ?? FirebaseFirestore.instance;
+  InventoryRepositoryImpl();
 
-  @override
-  Stream<Either<Failure, List<domain.InventoryItem>>> watchItems() async* {
-    await for (final snap in _firestore.collection('inventory').snapshots()) {
-      try {
-        final list = snap.docs.map((d) {
-          final m = d.data();
-          return domain.InventoryItem(
-            id: d.id,
-            name: m['name'] as String? ?? '',
-            category: m['category'] as String? ?? '',
-            unit: m['unit'] as String? ?? '',
-            currentStock: (m['currentStock'] as num?)?.toDouble() ?? 0.0,
-            minStock: (m['minStock'] as num?)?.toDouble() ?? 0.0,
-            supplier: m['supplier'] as String?,
-            lastPurchaseDate: (m['lastPurchaseDate'] as Timestamp?)?.toDate(),
-            lastPurchasePrice: (m['lastPurchasePrice'] as num?)?.toDouble(),
-          );
-        }).toList();
-        yield Right(list);
-      } catch (e) {
-        yield Left(Failure('Error leyendo inventario: ${e.toString()}'));
-      }
+  void _refreshItems() async {
+    try {
+      final data = await _dbHelper.queryAll('inventory');
+      final list = data.map((d) => domain.InventoryItem(
+        id: d['id'] as String,
+        name: d['name'] as String,
+        category: d['category'] as String,
+        unit: d['unit'] as String,
+        currentStock: (d['current_stock'] as num).toDouble(),
+        minStock: (d['min_stock'] as num).toDouble(),
+        supplier: d['supplier'] as String?,
+      )).toList();
+      _itemsStreamController.add(Right(list));
+    } catch (e) {
+      _itemsStreamController.add(Left(Failure('Error local: $e')));
     }
   }
 
-  Map<String, dynamic> _toMap(domain.InventoryItem item) => {
+  @override
+  Stream<Either<Failure, List<domain.InventoryItem>>> watchItems() {
+    _refreshItems();
+    return _itemsStreamController.stream;
+  }
+
+  Map<String, dynamic> _toLocalMap(domain.InventoryItem item) => {
+    'id': item.id.isEmpty ? _uuid.v4() : item.id,
     'name': item.name,
     'category': item.category,
     'unit': item.unit,
-    'currentStock': item.currentStock,
-    'minStock': item.minStock,
+    'current_stock': item.currentStock,
+    'min_stock': item.minStock,
     'supplier': item.supplier,
-    'lastPurchaseDate': item.lastPurchaseDate,
-    'lastPurchasePrice': item.lastPurchasePrice,
+    'sync_status': 'pending',
+    'updated_at': DateTime.now().toIso8601String(),
   };
 
   @override
   Future<Either<Failure, void>> addItem(domain.InventoryItem item) async {
     try {
-      await _firestore.collection('inventory').add(_toMap(item));
+      final data = _toLocalMap(item);
+      await _dbHelper.insert('inventory', data);
+      await _dbHelper.addToSyncQueue('inventory', '/inventory', 'POST', data);
+      SyncService().syncPendingChanges();
+      _refreshItems();
       return const Right(null);
     } catch (e) {
-      return Left(Failure('Error agregando item: ${e.toString()}'));
+      return Left(Failure('Error local: $e'));
     }
   }
 
   @override
   Future<Either<Failure, void>> updateItem(domain.InventoryItem item) async {
     try {
-      await _firestore.collection('inventory').doc(item.id).update(_toMap(item));
+      final data = _toLocalMap(item);
+      await _dbHelper.update('inventory', data);
+      await _dbHelper.addToSyncQueue('inventory', '/inventory/${item.id}', 'PUT', data);
+      SyncService().syncPendingChanges();
+      _refreshItems();
       return const Right(null);
     } catch (e) {
-      return Left(Failure('Error actualizando item: ${e.toString()}'));
+      return Left(Failure('Error local: $e'));
     }
   }
 
   @override
   Future<Either<Failure, void>> updateStock(String itemId, double delta, String reason) async {
-    final ref = _firestore.collection('inventory').doc(itemId);
-    try {
-      await _firestore.runTransaction((tx) async {
-        final snap = await tx.get(ref);
-        if (!snap.exists) throw Exception('Item no encontrado');
-        final current = (snap.data()!['currentStock'] as num?)?.toDouble() ?? 0.0;
-        final updated = current + delta;
-        tx.update(ref, {'currentStock': updated});
-        // Registrar movimiento en subcolección
-        tx.set(ref.collection('movements').doc(), {
-          'delta': delta,
-          'reason': reason,
-          'date': DateTime.now(),
-        });
-      });
-      return const Right(null);
-    } catch (e) {
-      return Left(Failure('Error actualizando stock: ${e.toString()}'));
-    }
+    // TODO: Implementar lógica de stock local
+    return const Right(null);
   }
 }

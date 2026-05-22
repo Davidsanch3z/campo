@@ -1,100 +1,121 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'dart:async';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/utils/either.dart';
 import '../../core/error/failure.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/entities/user.dart' as domain;
+import '../remote/api_client.dart';
+import '../sync/sync_service.dart';
 
-/// Implementación de AuthRepository usando Firebase Auth y Firestore.
 class AuthRepositoryImpl implements AuthRepository {
-  final fb_auth.FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
+  final ApiClient _apiClient = ApiClient();
+  final _authStateController = StreamController<Either<Failure, domain.User?>>.broadcast();
+  
+  static const String _tokenKey = 'auth_token';
+  static const String _userKey = 'auth_user';
 
-  AuthRepositoryImpl({fb_auth.FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? fb_auth.FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+  AuthRepositoryImpl() {
+    _init();
+  }
+
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString(_tokenKey);
+    if (token != null) {
+      _apiClient.setToken(token);
+      final userJson = prefs.getString(_userKey);
+      if (userJson != null) {
+        final userMap = jsonDecode(userJson);
+        _authStateController.add(Right(_fromMap(userMap)));
+      } else {
+        _authStateController.add(const Right(null));
+      }
+    } else {
+      _authStateController.add(const Right(null));
+    }
+  }
+
+  domain.User _fromMap(Map<String, dynamic> data) {
+    return domain.User(
+      uid: data['id'] as String? ?? data['uid'] as String? ?? '',
+      name: data['name'] as String? ?? '',
+      email: data['email'] as String? ?? '',
+      role: data['role'] as String? ?? 'worker',
+      position: data['position'] as String?,
+      area: data['area'] as String?,
+      photoUrl: data['photo_url'] as String?,
+      isActive: data['is_active'] == 1 || data['is_active'] == true,
+      createdAt: DateTime.tryParse(data['created_at'] as String? ?? '') ?? DateTime.now(),
+    );
+  }
 
   @override
   Future<Either<Failure, void>> signIn({required String email, required String password}) async {
     try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
-      return const Right(null);
-    } on fb_auth.FirebaseAuthException catch (e) {
-      return Left(Failure(e.message ?? 'Error de autenticación', code: e.hashCode));
+      final response = await _apiClient.post('/auth/login', {
+        'email': email,
+        'password': password,
+      });
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final token = data['token'];
+        final userMap = data['user'];
+        
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_tokenKey, token);
+        await prefs.setString(_userKey, jsonEncode(userMap));
+        
+
+        _apiClient.setToken(token);
+        final user = _fromMap(userMap);
+        _authStateController.add(Right(user));
+        
+        // Sincronizar datos iniciales después de loguear
+        SyncService().pullFromServer();
+        
+        return const Right(null);
+      } else {
+        final error = jsonDecode(response.body)['error'] ?? 'Error de autenticación';
+        return Left(Failure(error));
+      }
     } catch (e) {
-      return Left(Failure('Error al iniciar sesión: ${e.toString()}'));
+      return Left(Failure('Error de red: $e'));
     }
   }
 
   @override
   Future<Either<Failure, void>> signOut() async {
     try {
-      await _auth.signOut();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_tokenKey);
+      await prefs.remove(_userKey);
+      _apiClient.setToken('');
+      _authStateController.add(const Right(null));
       return const Right(null);
     } catch (e) {
-      return Left(Failure('Error al cerrar sesión: ${e.toString()}'));
+      return Left(Failure('Error al cerrar sesión: $e'));
     }
   }
 
   @override
   Future<Either<Failure, void>> sendPasswordReset(String email) async {
-    try {
-      await _auth.sendPasswordResetEmail(email: email);
-      return const Right(null);
-    } on fb_auth.FirebaseAuthException catch (e) {
-      return Left(Failure(e.message ?? 'Error al enviar email de recuperación'));
-    } catch (e) {
-      return Left(Failure('Error desconocido: ${e.toString()}'));
-    }
-  }
-
-  Future<domain.User> _userFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) async {
-    final data = doc.data()!;
-    return domain.User(
-      uid: doc.id,
-      name: data['name'] as String? ?? '',
-      email: data['email'] as String? ?? '',
-      role: data['role'] as String? ?? 'worker',
-      position: data['position'] as String?,
-      area: data['area'] as String?,
-      photoUrl: data['photoUrl'] as String?,
-      isActive: data['isActive'] as bool? ?? true,
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-    );
+    // TODO: Implementar en el backend
+    return Left(Failure('No implementado aún en el backend'));
   }
 
   @override
   Future<Either<Failure, domain.User>> getCurrentUser() async {
-    try {
-      final fbUser = _auth.currentUser;
-      if (fbUser == null) return Left(Failure('No hay usuario autenticado'));
-      final doc = await _firestore.collection('users').doc(fbUser.uid).get();
-      if (!doc.exists) return Left(Failure('Usuario no encontrado en Firestore'));
-      final user = await _userFromDoc(doc as DocumentSnapshot<Map<String, dynamic>>);
-      return Right(user);
-    } catch (e) {
-      return Left(Failure('Error obteniendo usuario: ${e.toString()}'));
-    }
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString(_userKey);
+    if (userJson == null) return Left(Failure('No hay usuario autenticado'));
+    
+    return Right(_fromMap(jsonDecode(userJson)));
   }
 
   @override
-  Stream<Either<Failure, domain.User?>> watchAuthState() async* {
-    await for (final fbUser in _auth.authStateChanges()) {
-      if (fbUser == null) {
-        yield const Right(null);
-        continue;
-      }
-      try {
-        final doc = await _firestore.collection('users').doc(fbUser.uid).get();
-        if (!doc.exists) {
-          yield Left(Failure('Usuario no encontrado en Firestore'));
-        } else {
-          final user = await _userFromDoc(doc as DocumentSnapshot<Map<String, dynamic>>);
-          yield Right(user);
-        }
-      } catch (e) {
-        yield Left(Failure('Error leyendo usuario: ${e.toString()}'));
-      }
-    }
+  Stream<Either<Failure, domain.User?>> watchAuthState() {
+    return _authStateController.stream;
   }
 }

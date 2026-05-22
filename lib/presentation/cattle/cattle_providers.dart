@@ -1,8 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'dart:convert';
 import 'package:uuid/uuid.dart';
+import '../../data/remote/api_client.dart';
 
 import '../../domain/entities/cattle.dart' as domain;
 import '../../domain/entities/health_record.dart' as hr;
@@ -27,9 +28,8 @@ final cattleHealthProvider = StreamProvider.family.autoDispose<List<hr.HealthRec
 
 class CattleController {
   final Ref ref;
-  final FirebaseStorage _storage;
 
-  CattleController(this.ref, {FirebaseStorage? storage}) : _storage = storage ?? FirebaseStorage.instance;
+  CattleController(this.ref);
 
   Future<void> addCattle(domain.Cattle c) async {
     await ref.read(cattleRepositoryProvider).addCattle(c);
@@ -43,12 +43,22 @@ class CattleController {
     await ref.read(cattleRepositoryProvider).deleteCattle(id);
   }
 
+
   Future<String?> uploadPhoto(String cattleId, File file) async {
-    final id = const Uuid().v4();
-    final ref = _storage.ref().child('cattle_photos/$cattleId/$id');
-    final task = await ref.putFile(file);
-    final url = await task.ref.getDownloadURL();
-    return url;
+    try {
+      final apiClient = ApiClient(); // Usa el Singleton o la instancia con token
+      final response = await apiClient.uploadFile('/upload', file.path, 'image');
+      
+      if (response.statusCode == 200) {
+        final respStr = await response.stream.bytesToString();
+        final body = jsonDecode(respStr);
+        return body['url'] as String?;
+      }
+      return null;
+    } catch (e) {
+      print('Error uploading photo: $e');
+      return null;
+    }
   }
 
   Future<void> addHealthRecord(String animalId, hr.HealthRecord record) async {
